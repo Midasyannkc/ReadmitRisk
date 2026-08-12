@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: fct_encounters
+    description: "One row per encounter with a governed composite risk score."
+    columns:
+      - name: encounter_id
+        tests:
+          - unique
+          - not_null
+      - name: composite_risk_points
+        tests:
+          - not_null
+
+  - name: mart_readmission_by_diagnosis
+    description: "Diagnosis-level readmission rollup for care-coordination prioritization."
+    columns:
+      - name: primary_diagnosis_code
+        tests:
+          - unique
+          - not_null

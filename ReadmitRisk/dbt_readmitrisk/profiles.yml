@@ -1,0 +1,36 @@
+readmitrisk:
+  target: dev
+  outputs:
+    # Local target: DuckDB. Zero credentials required so the pipeline is
+    # runnable and testable without a Databricks workspace or Snowflake
+    # account.
+    dev:
+      type: duckdb
+      path: '../warehouse/readmitrisk.duckdb'
+      schema: main
+
+    # Production target: the Gold/serving layer in Snowflake, fed from
+    # Databricks Silver tables. Swap `dev` for `prod` and set these env vars;
+    # no model SQL changes needed.
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORMER') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'READMITRISK') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'READMITRISK_WH') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'ANALYTICS') }}"
+      threads: 4
+
+    # Alternative production target: run dbt directly against Databricks SQL
+    # Warehouse instead of handing off to Snowflake, for teams that keep the
+    # Gold layer in Unity Catalog rather than a separate warehouse.
+    databricks:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'readmitrisk') }}"
+      schema: "{{ env_var('DATABRICKS_SCHEMA', 'analytics') }}"
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4

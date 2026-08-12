@@ -1,0 +1,15 @@
+name: 'readmitrisk'
+version: '1.0.0'
+config-version: 2
+
+profile: 'readmitrisk'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  readmitrisk:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: encounters
+        description: "Spark-enriched (Databricks Silver-layer) hospital encounter data."
+
+models:
+  - name: stg_encounters
+    description: "Cleaned, renamed one-to-one view over raw encounters."
+    columns:
+      - name: encounter_id
+        tests:
+          - unique
+          - not_null
+      - name: readmitted_30d
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+      - name: age
+        tests:
+          - not_null
